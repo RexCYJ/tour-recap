@@ -1,0 +1,22 @@
+appId: com.tourrecap.app
+productName: Tour Recap
+directories:
+  buildResources: resources
+  output: release
+files:
+  - out/**/*
+  - package.json
+asarUnpack:
+  - "**/sharp/**"
+  - "**/@img/**"
+  - "**/ffmpeg-static/**"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true

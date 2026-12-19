@@ -1,0 +1,37 @@
+/* Offline bundled fonts — zero external CDN dependencies */
+
+/* Tech: Noto Sans TC (400/700) + JetBrains Mono (400/600) */
+@import '@fontsource/noto-sans-tc/400.css';
+@import '@fontsource/noto-sans-tc/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+/* Diary: LXGW WenKai TC (400/700) + ChenYuluoyan (400) + Caveat (400/700) */
+@import '@fontsource/lxgw-wenkai-tc/400.css';
+@import '@fontsource/lxgw-wenkai-tc/700.css';
+@import '@fontsource/caveat/400.css';
+@import '@fontsource/caveat/700.css';
+
+/* Retro: Noto Serif TC (500/700) + Playfair Display (600/700) + Special Elite (400) */
+/* Rococo: Noto Serif TC (200/300) + Cormorant Garamond (500/600/italic) + Cinzel Decorative (400/700) */
+@import '@fontsource/noto-serif-tc/200.css';
+@import '@fontsource/noto-serif-tc/300.css';
+@import '@fontsource/noto-serif-tc/500.css';
+@import '@fontsource/noto-serif-tc/700.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/special-elite/400.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/cormorant-garamond/600-italic.css';
+@import '@fontsource/cinzel-decorative/400.css';
+@import '@fontsource/cinzel-decorative/700.css';
+
+@font-face {
+  font-family: 'ChenYuluoyan';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./ChenYuluoyan-2.0-Thin.woff2') format('woff2');
+}
