@@ -93,7 +93,25 @@ src/
 
 ---
 
-## 快速開始
+## 使用方式（一般使用者）
+
+若你是透過分享取得 Windows 打包檔（非開發者環境，不需安裝 Node.js）：
+
+### 安裝或啟動
+- **安裝版（`.exe`）**：執行安裝檔並依精靈完成安裝，再從桌面或開始功能表啟動 **Tour Recap**。
+- **免安裝版（`.zip`）**：將壓縮檔完整解壓縮至任意資料夾（勿直接在壓縮檔內開啟），執行裡面的 **`Tour Recap.exe`** 即可使用。
+
+> **Windows SmartScreen 安全提示**：由於本軟體為個人開源專案、未購買商業程式碼簽章憑證，首次執行時 Windows 可能顯示「Windows 已保護您的電腦」。請點選 **「其他資訊」→「仍要執行」** 即可繼續。
+
+### 基本操作流程
+1. **匯入相片**：將旅遊相片或整個資料夾直接拖放進視窗（支援 JPG、PNG、WebP、iPhone HEIC），或使用上方工具列「匯入」按鈕。
+2. **整理時間軸與待定位**：系統會自動依拍攝時間與 GPS 群聚成景點節點；無 GPS 的相片會歸入側欄「待定位」，可點選地圖或搜尋地名補齊；亦可調整交通方式、停留秒數與地點名稱。
+3. **選擇風格、比例與浮水印**：於上方工具列切換 3D/2D 投影、比例（`16:9` / `9:16` / `4:3` / `3:4` / `1:1`）與主題風格；於左側「畫面微調」面板調整資訊欄、相片卡片位置大小及「地圖版權浮水印」開關。
+4. **匯出影片 / 儲存專案**：點選右上角「匯出」輸出 1080p–4K MP4 影片；專案可儲存為 `.tourrecap` 檔（僅記錄原圖路徑，不內嵌原圖），下次開啟可繼續編輯。
+
+---
+
+## 快速開始（開發者 / 從原始碼執行）
 
 ### 環境需求
 - **作業系統**：Windows 10 / 11（x64）
@@ -121,8 +139,11 @@ npm run typecheck
 # 建置應用程式
 npm run build
 
-# 打包 Windows NSIS 安裝檔（輸出至 release/）
+# 打包 Windows NSIS 安裝檔與免安裝 .zip（輸出至 release/）
 npm run build:win
+
+# 僅打包 Windows 免安裝 .zip（輸出至 release/）
+npm run build:win:zip
 ```
 
 > **Windows PowerShell 提示**：若執行原則阻擋 `npm.ps1`，請改用 `npm.cmd`（例如 `npm.cmd test`、`npm.cmd run build`）。
@@ -137,10 +158,10 @@ npm run build:win
 
 ## 著作權與第三方聲明
 
-本倉庫僅供原始碼展示與個人非商業使用，不包含預編譯安裝檔。
+本專案自身原始碼採 **MIT License** 授權，詳見 [LICENSE](./LICENSE)。
 
 - **地圖圖資署名（ODbL 1.0）**：預設底圖與地理編碼使用 OpenFreeMap / OpenMapTiles / OpenStreetMap（Nominatim）。畫面右下角預設顯示「地圖版權浮水印」，可於左側「畫面微調」面板開關；若對外分享匯出影片，建議保持開啟。
 - **內嵌開源字體**：本倉庫包含之 `ChenYuluoyan-2.0-Thin.woff2` 採 SIL OFL-1.1 授權，完整條款見 [OFL-ChenYuluoyan.txt](./src/assets/themes/fonts/OFL-ChenYuluoyan.txt)。
 - **Copyleft 相依套件提醒**：`npm install` 下載之 `ffmpeg-static` 為 GPL-3.0-or-later（含 `libx264` / `libx265`），`libheif-js` 與 `sharp`（`libvips`）含 LGPL-3.0 元件。若您自行打包並公開散布安裝檔，請務必遵守相應 GPL / LGPL 條款。
 
-完整清單與版權聲明請參閱 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
+打包後的安裝檔與免安裝版會將 `LICENSE`、`THIRD-PARTY-NOTICES.md` 與 `licenses/OFL-ChenYuluoyan.txt` 一併放入應用程式資源目錄（`resources/`）。完整清單與版權聲明請參閱 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。

@@ -1,6 +1,7 @@
 {
   "name": "tour-recap",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Tour Recap — 3D/2D travel route visualization and 1080p-4K video generator",
   "main": "./out/main/index.js",
@@ -12,7 +13,8 @@
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "test": "vitest run",
-    "build:win": "electron-vite build && electron-builder --win"
+    "build:win": "electron-vite build && electron-builder --win",
+    "build:win:zip": "electron-vite build && electron-builder --win zip"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",
