@@ -4,6 +4,7 @@ import { join } from 'path'
 import sharp from 'sharp'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createEmptyProject } from '@shared/constants/defaults'
+import { parseTourProjectJson } from '@shared/schemas/projectSchema'
 import {
   ensureProjectExtension,
   loadProjectFromFile,
@@ -166,5 +167,44 @@ describe('projectFileService (.tourrecap)', () => {
     expect(relinkedSingle.sourcePath).toBe(renamed)
     expect(relinkedSingle.fileName).toBe('RENAMED_0002.jpg')
     expect(relinkedSingle.missing).toBe(false)
+  })
+
+  it('blocks UNC sourcePath probing, rejects unsafe styleUrl, and defaults showAttribution to true', async () => {
+    const root = await makeTempDir()
+    const cacheDir = join(root, 'cache')
+
+    const project = createEmptyProject()
+    project.photos['unc'] = {
+      id: 'unc',
+      sourcePath: '\\\\evil.invalid\\share\\pic.jpg',
+      fileName: 'pic.jpg',
+      capturedAt: '2026-05-01T08:00:00.000Z',
+      timeSource: 'exif',
+      gps: { lat: 25.033, lng: 121.5654 },
+      gpsSource: 'exif',
+      width: 100,
+      height: 80,
+      thumbKey: '',
+      previewKey: '',
+      hidden: false
+    }
+
+    const legacyObj = JSON.parse(JSON.stringify(project)) as {
+      canvas: Record<string, unknown>
+      map: Record<string, unknown>
+    }
+    delete legacyObj.canvas.showAttribution
+
+    const legacyPath = join(root, 'legacy.tourrecap')
+    await writeFile(legacyPath, JSON.stringify(legacyObj), 'utf-8')
+    const loaded = await loadProjectFromFile(legacyPath, cacheDir)
+    expect(loaded.missingPhotoIds).toEqual(['unc'])
+    expect(loaded.project.photos['unc'].missing).toBe(true)
+    expect(loaded.project.canvas.showAttribution).toBe(true)
+
+    const badStyle = JSON.parse(JSON.stringify(project)) as { map: Record<string, unknown> }
+    badStyle.map.styleUrl = 'file:///C:/style.json'
+    const parsedBad = parseTourProjectJson(JSON.stringify(badStyle))
+    expect(parsedBad.ok).toBe(false)
   })
 })

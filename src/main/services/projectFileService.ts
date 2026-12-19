@@ -2,7 +2,12 @@ import { access, mkdir, readFile, rename, writeFile } from 'fs/promises'
 import { basename, dirname, extname } from 'path'
 import { parseTourProjectJson } from '@shared/schemas/projectSchema'
 import type { PhotoItem, TourProject } from '@shared/types/project'
-import { collectImageFiles, ensurePhotoMediaCached } from './photoImportService'
+import { isSafeLocalFilePath } from '@shared/utils/security'
+import {
+  SUPPORTED_IMAGE_EXTENSIONS,
+  collectImageFiles,
+  ensurePhotoMediaCached
+} from './photoImportService'
 
 export const TOUR_PROJECT_EXTENSION = '.tourrecap'
 
@@ -28,6 +33,9 @@ export async function saveProjectToFile(
   project: TourProject
 ): Promise<{ filePath: string; savedAt: string }> {
   const targetPath = ensureProjectExtension(filePath)
+  if (!isSafeLocalFilePath(targetPath)) {
+    throw new Error('不支援儲存至 UNC 網路路徑或無效路徑。')
+  }
   const savedAt = new Date().toISOString()
 
   // Strip transient `missing` flags so saved JSON reflects pure project references
@@ -83,6 +91,14 @@ export async function loadProjectFromFile(
       const idx = cursor
       cursor += 1
       const [id, photo] = entries[idx]
+      if (
+        !isSafeLocalFilePath(photo.sourcePath) ||
+        !SUPPORTED_IMAGE_EXTENSIONS.has(extname(photo.sourcePath).toLowerCase())
+      ) {
+        updatedPhotos[id] = { ...photo, missing: true }
+        missingPhotoIds.push(id)
+        continue
+      }
       const exists = await pathExists(photo.sourcePath)
       if (!exists) {
         updatedPhotos[id] = { ...photo, missing: true }
@@ -209,6 +225,9 @@ export async function relinkSinglePhotoFile(
   newFilePath: string,
   mediaCacheDir: string
 ): Promise<PhotoItem> {
+  if (!isSafeLocalFilePath(newFilePath)) {
+    throw new Error('不支援讀取 UNC 網路路徑或無效路徑。')
+  }
   const exists = await pathExists(newFilePath)
   if (!exists) {
     throw new Error('所選的相片檔案不存在。')

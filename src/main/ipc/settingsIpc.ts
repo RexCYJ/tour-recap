@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
 import { DEFAULT_APP_SETTINGS } from '@shared/constants/defaults'
 import type { AppSettings } from '@shared/types/project'
+import { isSafeMapStyleUrl } from '@shared/utils/security'
 
 function getSettingsFilePath(): string {
   return join(app.getPath('userData'), 'settings.json')
@@ -15,7 +16,7 @@ async function readSettings(): Promise<AppSettings> {
     const parsed = JSON.parse(raw) as Partial<AppSettings>
     return {
       defaultMapStyleUrl:
-        typeof parsed.defaultMapStyleUrl === 'string' && parsed.defaultMapStyleUrl.trim()
+        typeof parsed.defaultMapStyleUrl === 'string' && isSafeMapStyleUrl(parsed.defaultMapStyleUrl)
           ? parsed.defaultMapStyleUrl.trim()
           : DEFAULT_APP_SETTINGS.defaultMapStyleUrl,
       defaultClusteringRadiusMeters:
@@ -49,6 +50,13 @@ export function registerSettingsIpc(): void {
 
   ipcMain.handle('settings:set', async (_event, patch: Partial<AppSettings>) => {
     const current = await readSettings()
+    if (
+      typeof patch.defaultMapStyleUrl === 'string' &&
+      patch.defaultMapStyleUrl.trim() &&
+      !isSafeMapStyleUrl(patch.defaultMapStyleUrl)
+    ) {
+      throw new Error('地圖樣式網址必須為有效的 https://（或本機 http://localhost）URL')
+    }
     const next: AppSettings = {
       defaultMapStyleUrl:
         typeof patch.defaultMapStyleUrl === 'string' && patch.defaultMapStyleUrl.trim()

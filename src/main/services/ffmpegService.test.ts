@@ -275,4 +275,46 @@ describe('ffmpegService', () => {
 
     await expect(access(outputPath)).rejects.toThrow()
   }, 10000)
+
+  it('rejects unsafe output paths and invalid encoder identifiers', () => {
+    expect(() =>
+      buildFfmpegArgs({
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        encoder: 'libx264',
+        outputPath: '-evil.mp4'
+      })
+    ).toThrow(/輸出檔案路徑/)
+
+    expect(() =>
+      buildFfmpegArgs({
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        encoder: 'libx264',
+        outputPath: '\\\\server\\share\\out.mp4'
+      })
+    ).toThrow(/輸出檔案路徑/)
+
+    expect(() =>
+      buildFfmpegArgs({
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        encoder: 'libx264',
+        outputPath: 'http://evil.example/out.mp4'
+      })
+    ).toThrow(/輸出檔案路徑/)
+
+    expect(() =>
+      buildFfmpegArgs({
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        encoder: 'invalid_encoder' as 'libx264',
+        outputPath: 'out.mp4'
+      })
+    ).toThrow(/編碼器/)
+  })
 })

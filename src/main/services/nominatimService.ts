@@ -65,7 +65,7 @@ export interface NominatimServiceOptions {
 }
 
 const DEFAULT_HEADERS = {
-  'User-Agent': 'TourRecap/0.1.0 (Windows Desktop App)',
+  'User-Agent': 'TourRecap/0.1.0 (Desktop Travel Route App; OpenStreetMap Nominatim Client)',
   'Accept-Language': 'zh-TW,zh-Hant,zh,en'
 }
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { DEFAULT_CANVAS_SETTINGS, DEFAULT_MAP_SETTINGS } from '../constants/defaults'
+import { isSafeMapStyleUrl } from '../utils/security'
 
 export const GeoPointSchema = z.object({
   lat: z.number().finite().min(-90).max(90),
@@ -59,6 +60,7 @@ export const CanvasSettingsSchema = z.object({
     .max(4.0)
     .default(DEFAULT_CANVAS_SETTINGS.globalSpeedMultiplier),
   showHud: z.boolean().default(DEFAULT_CANVAS_SETTINGS.showHud),
+  showAttribution: z.boolean().default(DEFAULT_CANVAS_SETTINGS.showAttribution),
   photoCardSize: z.enum(['S', 'M', 'L']).default(DEFAULT_CANVAS_SETTINGS.photoCardSize),
   photoCardPosition: z
     .enum([
@@ -80,7 +82,13 @@ export const CanvasSettingsSchema = z.object({
 })
 
 export const MapSettingsSchema = z.object({
-  styleUrl: z.string().min(1).default(DEFAULT_MAP_SETTINGS.styleUrl),
+  styleUrl: z
+    .string()
+    .min(1)
+    .refine(isSafeMapStyleUrl, {
+      message: '地圖樣式網址須為有效的 https:// 或本機 http://localhost URL'
+    })
+    .default(DEFAULT_MAP_SETTINGS.styleUrl),
   clusteringRadiusMeters: z
     .number()
     .finite()

@@ -1,5 +1,20 @@
 import { app, BrowserWindow, screen, type Session } from 'electron'
 import { join } from 'path'
+import { pathToFileURL } from 'url'
+
+function isAllowedExportNavigationUrl(targetUrl: string): boolean {
+  try {
+    const parsed = new URL(targetUrl)
+    if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
+      const devOrigin = new URL(process.env['ELECTRON_RENDERER_URL']).origin
+      return parsed.origin === devOrigin
+    }
+    const allowedFileUrl = pathToFileURL(join(__dirname, '../renderer/index.html')).href
+    return parsed.protocol === 'file:' && targetUrl.split('#')[0].split('?')[0] === allowedFileUrl
+  } catch {
+    return false
+  }
+}
 
 export interface ExportWindowOptions {
   width: number
@@ -70,12 +85,20 @@ export function createExportWindow(options: ExportWindowOptions): BrowserWindow 
       backgroundThrottling: false,
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       session: parentSession
     }
   })
 
   win.webContents.setFrameRate(240)
+
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+
+  win.webContents.on('will-navigate', (event, targetUrl) => {
+    if (!isAllowedExportNavigationUrl(targetUrl)) {
+      event.preventDefault()
+    }
+  })
 
   // Keep offscreen compositor ticking so requestAnimationFrame fires reliably
   win.webContents.on('paint', () => undefined)

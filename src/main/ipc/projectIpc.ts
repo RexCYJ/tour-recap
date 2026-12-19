@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import { basename } from 'path'
 import type { PhotoItem, TourProject } from '@shared/types/project'
+import { isSafeLocalFilePath } from '@shared/utils/security'
 import { getMediaCacheDir } from '../services/mediaCache'
 import {
   ensureProjectExtension,
@@ -38,6 +39,10 @@ export function registerProjectIpc(): void {
         targetPath = res.filePath
       }
 
+      if (!isSafeLocalFilePath(targetPath)) {
+        throw new Error('不支援儲存至 UNC 網路路徑或無效的專案路徑。')
+      }
+
       const saved = await saveProjectToFile(targetPath, payload.project)
       return {
         canceled: false as const,
@@ -64,6 +69,10 @@ export function registerProjectIpc(): void {
         return { canceled: true as const }
       }
       targetPath = res.filePaths[0]
+    }
+
+    if (!isSafeLocalFilePath(targetPath)) {
+      throw new Error('不支援開啟 UNC 網路路徑或無效的專案路徑。')
     }
 
     const loaded = await loadProjectFromFile(targetPath, getMediaCacheDir())

@@ -6,7 +6,11 @@ import { basename, extname, join, resolve } from 'path'
 import sharp, { type Sharp } from 'sharp'
 import type { PhotoItem } from '@shared/types/project'
 import type { PhotoImportProgress, PhotoImportResult } from '@shared/types/ipc'
+import { isSafeLocalFilePath } from '@shared/utils/security'
 import { buildMediaCacheKeys } from './mediaCache'
+
+const MAX_WALK_DEPTH = 16
+const MAX_PHOTO_FILE_BYTES = 150 * 1024 * 1024
 
 export const SUPPORTED_IMAGE_EXTENSIONS = new Set([
   '.jpg',
@@ -31,7 +35,10 @@ async function fileExists(filePath: string): Promise<boolean> {
 export async function collectImageFiles(inputPaths: string[]): Promise<string[]> {
   const found = new Set<string>()
 
-  async function walk(targetPath: string): Promise<void> {
+  async function walk(targetPath: string, depth: number): Promise<void> {
+    if (depth > MAX_WALK_DEPTH || !isSafeLocalFilePath(targetPath)) {
+      return
+    }
     const absPath = resolve(targetPath)
     let info
     try {
@@ -48,8 +55,8 @@ export async function collectImageFiles(inputPaths: string[]): Promise<string[]>
         return
       }
       for (const entry of entries) {
-        if (IGNORED_DIRS.has(entry.name)) continue
-        await walk(join(absPath, entry.name))
+        if (IGNORED_DIRS.has(entry.name) || entry.isSymbolicLink()) continue
+        await walk(join(absPath, entry.name), depth + 1)
       }
       return
     }
@@ -63,8 +70,8 @@ export async function collectImageFiles(inputPaths: string[]): Promise<string[]>
   }
 
   for (const p of inputPaths) {
-    if (p && p.trim()) {
-      await walk(p)
+    if (isSafeLocalFilePath(p)) {
+      await walk(p, 0)
     }
   }
 
@@ -169,6 +176,9 @@ export async function ensurePhotoMediaCached(
   regenerated: boolean
 }> {
   const fileStat = await stat(filePath)
+  if (fileStat.size > MAX_PHOTO_FILE_BYTES) {
+    throw new Error('相片檔案過大（超過 150 MB 上限）')
+  }
   const { thumbKey, previewKey } = buildMediaCacheKeys(filePath, fileStat.size, fileStat.mtimeMs)
   const thumbPath = join(cacheDir, thumbKey)
   const previewPath = join(cacheDir, previewKey)
@@ -218,6 +228,9 @@ export async function ensurePhotoMediaCached(
 
 export async function processSinglePhoto(filePath: string, cacheDir: string): Promise<PhotoItem> {
   const fileStat = await stat(filePath)
+  if (fileStat.size > MAX_PHOTO_FILE_BYTES) {
+    throw new Error('相片檔案過大（超過 150 MB 上限）')
+  }
   const buffer = await readFile(filePath)
 
   let exif: Record<string, unknown> | null = null

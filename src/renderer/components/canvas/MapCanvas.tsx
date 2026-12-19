@@ -46,7 +46,13 @@ function styleMarkerBadge(
 
   badge.className = `w-6 h-6 flex items-center justify-center text-[11px] font-bold border select-none transition-transform ${cursorClass} ${shapeClass} ${baseColor} ${highlightRing}`
   if (themeId === 'rococo' && !isWaypoint) {
-    badge.innerHTML = `<span style="transform:rotate(-45deg);display:inline-block;line-height:1;">${index + 1}</span>`
+    badge.textContent = ''
+    const span = document.createElement('span')
+    span.style.transform = 'rotate(-45deg)'
+    span.style.display = 'inline-block'
+    span.style.lineHeight = '1'
+    span.textContent = String(index + 1)
+    badge.appendChild(span)
   }
 }
 

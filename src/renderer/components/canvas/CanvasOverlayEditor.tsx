@@ -31,11 +31,13 @@ export const CanvasOverlayEditor: React.FC = () => {
   const aspectRatio = useProjectStore((s) => s.project.canvas.aspectRatio)
   const orientation = useProjectStore((s) => s.project.canvas.orientation)
   const showHud = useProjectStore((s) => s.project.canvas.showHud)
+  const showAttribution = useProjectStore((s) => s.project.canvas.showAttribution)
   const photoCardSize = useProjectStore((s) => s.project.canvas.photoCardSize)
   const photoCardPosition = useProjectStore((s) => s.project.canvas.photoCardPosition)
   const fontSize = useProjectStore((s) => s.project.canvas.fontSize)
 
   const setShowHud = useProjectStore((s) => s.setShowHud)
+  const setShowAttribution = useProjectStore((s) => s.setShowAttribution)
   const setPhotoCardSize = useProjectStore((s) => s.setPhotoCardSize)
   const setPhotoCardPosition = useProjectStore((s) => s.setPhotoCardPosition)
   const setFontSize = useProjectStore((s) => s.setFontSize)
@@ -132,6 +134,33 @@ export const CanvasOverlayEditor: React.FC = () => {
             {showHud
               ? `自動避讓位置：${HUD_CORNER_LABELS[autoHudCorner]}`
               : '輸出影片與預覽將隱藏資訊欄'}
+          </div>
+        </section>
+
+        {/* A2: Map Attribution Watermark Toggle */}
+        <section className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-slate-200">地圖版權浮水印</span>
+            <button
+              type="button"
+              onClick={() => setShowAttribution(!showAttribution)}
+              role="switch"
+              aria-checked={showAttribution}
+              aria-label="顯示地圖版權浮水印"
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors cursor-pointer ${
+                showAttribution
+                  ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
+                  : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {showAttribution ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+              <span>{showAttribution ? '開啟' : '隱藏'}</span>
+            </button>
+          </div>
+          <div className="text-[10px] text-slate-500 mt-1.5 leading-relaxed">
+            {showAttribution
+              ? '顯示 OpenFreeMap / OSM 圖資署名（預覽與匯出同步）'
+              : '已隱藏圖資署名浮水印（對外分享影片建議開啟）'}
           </div>
         </section>
 

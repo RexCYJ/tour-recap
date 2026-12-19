@@ -8,6 +8,7 @@ import { useProjectStore } from '@renderer/store/useProjectStore'
 import { useUiStore } from '@renderer/store/useUiStore'
 import { THEME_CONFIGS } from '@themes/themeConfigs'
 import { HudOverlay } from './HudOverlay'
+import { MapAttributionOverlay } from './MapAttributionOverlay'
 import { MapCanvas } from './MapCanvas'
 import { PhotoCardOverlay } from './PhotoCardOverlay'
 import { ThemeAtmosphereOverlay } from './ThemeAtmosphereOverlay'
@@ -219,6 +220,9 @@ export const SafeFrameViewport: React.FC = () => {
                         <div className="text-[10px] text-slate-400 truncate">{item.displayName}</div>
                       </button>
                     ))}
+                    <div className="px-2.5 py-1 text-[10px] text-slate-500 bg-slate-950/90">
+                      資料來源：© OpenStreetMap contributors (Nominatim)
+                    </div>
                   </div>
                 )}
               </div>
@@ -254,6 +258,11 @@ export const SafeFrameViewport: React.FC = () => {
               frameHeight={frameSize.height}
             />
             <HudOverlay
+              frameState={frameState}
+              frameWidth={frameSize.width}
+              frameHeight={frameSize.height}
+            />
+            <MapAttributionOverlay
               frameState={frameState}
               frameWidth={frameSize.width}
               frameHeight={frameSize.height}

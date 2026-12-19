@@ -1,4 +1,5 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { isSafeLocalFilePath } from '@shared/utils/security'
 import { getMediaCacheDir } from '../services/mediaCache'
 import { importPhotoPaths } from '../services/photoImportService'
 
@@ -31,7 +32,7 @@ export function registerPhotoIpc(): void {
 
   ipcMain.handle('photos:import-paths', async (event, paths: string[]) => {
     const validPaths = Array.isArray(paths)
-      ? paths.filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
+      ? paths.filter((p): p is string => typeof p === 'string' && isSafeLocalFilePath(p))
       : []
 
     return importPhotoPaths(validPaths, getMediaCacheDir(), (progress) => {

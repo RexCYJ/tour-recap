@@ -230,6 +230,9 @@ const PendingPhotoCard: React.FC<PendingPhotoCardProps> = ({ photo }) => {
                 </div>
               </button>
             ))}
+            <div className="px-2.5 py-1 text-[10px] text-slate-500 bg-slate-950/90">
+              資料來源：© OpenStreetMap contributors (Nominatim)
+            </div>
           </div>
         )}
       </div>
@@ -396,6 +399,9 @@ const BatchPendingPanel: React.FC<BatchPendingPanelProps> = ({ pendingPhotos }) 
                 </div>
               </button>
             ))}
+            <div className="px-2.5 py-1 text-[10px] text-slate-500 bg-slate-950/90">
+              資料來源：© OpenStreetMap contributors (Nominatim)
+            </div>
           </div>
         )}
       </div>

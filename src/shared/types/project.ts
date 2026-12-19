@@ -77,6 +77,7 @@ export interface CanvasSettings {
   theme: ThemeId
   globalSpeedMultiplier: number
   showHud: boolean
+  showAttribution: boolean
   photoCardSize: PhotoCardSize
   photoCardPosition: PhotoCardPosition
   fontSize: OverlayFontSize

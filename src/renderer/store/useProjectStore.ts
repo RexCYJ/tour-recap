@@ -76,6 +76,7 @@ interface ProjectState {
   setMapSettings: (patch: Partial<MapSettings>) => void
   setGlobalSpeedMultiplier: (multiplier: number, historyGroupKey?: string) => void
   setShowHud: (showHud: boolean) => void
+  setShowAttribution: (showAttribution: boolean) => void
   setPhotoCardSize: (size: PhotoCardSize) => void
   setPhotoCardPosition: (position: PhotoCardPosition) => void
   setFontSize: (fontSize: OverlayFontSize) => void
@@ -338,6 +339,16 @@ export const useProjectStore = create<ProjectState>((rawSet, get) => {
         ...state.project,
         updatedAt: new Date().toISOString(),
         canvas: { ...state.project.canvas, showHud }
+      }
+    })),
+
+  setShowAttribution: (showAttribution) =>
+    set((state) => ({
+      past: recordPast(state, showAttribution ? '顯示地圖版權浮水印' : '隱藏地圖版權浮水印'),
+      project: {
+        ...state.project,
+        updatedAt: new Date().toISOString(),
+        canvas: { ...state.project.canvas, showAttribution }
       }
     })),
 

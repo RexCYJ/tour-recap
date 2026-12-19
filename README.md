@@ -132,3 +132,15 @@ npm run build:win
 ## 專案規格
 
 完整設計與演算法規範請參閱 [SPEC.md](./SPEC.md)。
+
+---
+
+## 著作權與第三方聲明
+
+本倉庫僅供原始碼展示與個人非商業使用，不包含預編譯安裝檔。
+
+- **地圖圖資署名（ODbL 1.0）**：預設底圖與地理編碼使用 OpenFreeMap / OpenMapTiles / OpenStreetMap（Nominatim）。畫面右下角預設顯示「地圖版權浮水印」，可於左側「畫面微調」面板開關；若對外分享匯出影片，建議保持開啟。
+- **內嵌開源字體**：本倉庫包含之 `ChenYuluoyan-2.0-Thin.woff2` 採 SIL OFL-1.1 授權，完整條款見 [OFL-ChenYuluoyan.txt](./src/assets/themes/fonts/OFL-ChenYuluoyan.txt)。
+- **Copyleft 相依套件提醒**：`npm install` 下載之 `ffmpeg-static` 為 GPL-3.0-or-later（含 `libx264` / `libx265`），`libheif-js` 與 `sharp`（`libvips`）含 LGPL-3.0 元件。若您自行打包並公開散布安裝檔，請務必遵守相應 GPL / LGPL 條款。
+
+完整清單與版權聲明請參閱 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。

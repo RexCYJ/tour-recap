@@ -17,6 +17,7 @@ export const DEFAULT_CANVAS_SETTINGS: CanvasSettings = {
   theme: 'tech',
   globalSpeedMultiplier: 1.0,
   showHud: true,
+  showAttribution: true,
   photoCardSize: 'S',
   photoCardPosition: 'quarter-3',
   fontSize: 'M'

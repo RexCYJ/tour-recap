@@ -7,6 +7,14 @@ import type {
   ExportQualityPreset,
   VideoEncoderId
 } from '@shared/types/export'
+import { isSafeFfmpegOutputPath } from '@shared/utils/security'
+
+const ALLOWED_ENCODERS = new Set<VideoEncoderId>([
+  'libx264',
+  'h264_nvenc',
+  'h264_qsv',
+  'h264_amf'
+])
 
 const MAX_STDERR_BYTES = 32 * 1024
 const PROBE_TIMEOUT_MS = 5000
@@ -142,6 +150,12 @@ function getCodecArgs(
 
 export function buildFfmpegArgs(params: FfmpegArgsParams): string[] {
   const { width, height, fps, encoder, quality = 'balanced', outputPath } = params
+  if (!ALLOWED_ENCODERS.has(encoder)) {
+    throw new Error(`不支援的視訊編碼器：${String(encoder)}`)
+  }
+  if (!isSafeFfmpegOutputPath(outputPath)) {
+    throw new Error('無效或不安全的輸出檔案路徑')
+  }
   return [
     '-y',
     '-f',
@@ -264,6 +278,9 @@ export async function probeEncoderAtResolution(
   fps: 30 | 60,
   ffmpegPath?: string
 ): Promise<boolean> {
+  if (!ALLOWED_ENCODERS.has(encoder)) {
+    throw new Error(`不支援的視訊編碼器：${String(encoder)}`)
+  }
   if (encoder === 'libx264') return true
 
   const binary = ffmpegPath ?? resolveFfmpegPath()

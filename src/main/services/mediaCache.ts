@@ -1,7 +1,7 @@
 import { createHash } from 'crypto'
 import { app, protocol } from 'electron'
 import { readFile } from 'fs/promises'
-import { join } from 'path'
+import { join, resolve, sep } from 'path'
 import { MEDIA_PROTOCOL } from '@shared/utils/mediaUrl'
 
 export function getMediaCacheDir(): string {
@@ -26,10 +26,11 @@ export function buildMediaCacheKeys(
 
 export function isSafeMediaKey(key: string): boolean {
   if (!key || key.includes('..')) return false
-  return /^[a-zA-Z0-9._-]+$/.test(key)
+  return /^[a-zA-Z0-9._-]+\.webp$/.test(key)
 }
 
 export function registerMediaProtocol(cacheDir: string): void {
+  const resolvedCacheDir = resolve(cacheDir)
   protocol.handle(MEDIA_PROTOCOL, async (request) => {
     try {
       const url = new URL(request.url)
@@ -40,7 +41,10 @@ export function registerMediaProtocol(cacheDir: string): void {
         return new Response('Invalid media key', { status: 400 })
       }
 
-      const filePath = join(cacheDir, key)
+      const filePath = resolve(resolvedCacheDir, key)
+      if (!filePath.startsWith(resolvedCacheDir + sep)) {
+        return new Response('Invalid media key', { status: 400 })
+      }
       const data = await readFile(filePath)
       return new Response(new Uint8Array(data), {
         status: 200,

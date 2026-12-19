@@ -12,6 +12,7 @@ import {
 } from '@themes/applyMapTheme'
 import { THEME_CONFIGS } from '@themes/themeConfigs'
 import { HudOverlay } from '@renderer/components/canvas/HudOverlay'
+import { MapAttributionOverlay } from '@renderer/components/canvas/MapAttributionOverlay'
 import { PhotoCardOverlay } from '@renderer/components/canvas/PhotoCardOverlay'
 import { ThemeAtmosphereOverlay } from '@renderer/components/canvas/ThemeAtmosphereOverlay'
 import {
@@ -434,6 +435,12 @@ export const ExportCanvasApp: React.FC = () => {
             projectOverride={project}
           />
           <HudOverlay
+            frameState={frameState}
+            frameWidth={width}
+            frameHeight={height}
+            projectOverride={project}
+          />
+          <MapAttributionOverlay
             frameState={frameState}
             frameWidth={width}
             frameHeight={height}
